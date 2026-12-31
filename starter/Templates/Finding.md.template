@@ -1,0 +1,17 @@
+---
+rndRevision: "{% doc.writeRaw(data.revision); %}"
+---
+# {% doc.writeRaw(data.title); %}
+
+{% doc.writeRaw(data.markdown); %}
+
+## Research inputs
+
+Request: {% doc.writeRaw(data.request); %}
+
+Investigated: {% doc.writeRaw(data.date); %}
+
+| Document | Revision |
+| --- | --- |
+{% for (const item of data.inputs) { %}| {% doc.writeRaw(item.name.replaceAll('|','\\|')); %} | {% doc.writeRaw(item.revision); %} |
+{% } %}
