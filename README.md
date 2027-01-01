@@ -49,6 +49,32 @@ Use plain project-relative paths with forward slashes. To cite another project's
 
 The starter compares the latest finding's `rndRevision` with a digest of the request, processor, contract, finding template and directly declared files. It rechecks those inputs before writing a new finding. Avoid concurrent edits: this check and publication are separate operations. A current finding means the tracked inputs match. Review its reasoning yourself. Links, live web pages and indirect dependencies are not monitored. Keep source history in version control if you need to recover earlier evidence.
 
+## From research to product
+
+When a decision is ready to implement, write a brief such as `Goal.md`. Use the same optional `## Sources` table to select exact findings, the product's own instructions and acceptance cases. A brief can live in any Developer workspace, including a product with no research starter.
+
+Choose two trusted Contractor contracts. Each receives `desired` (string) and `receipt` (object). Up implements the change; Down compensates for it. These are project-specific: the builder must supply them. See the [Migrate format](https://github.com/piontkovsk11andre1/migrate#readme). To use a Git recovery table instead, edit the draft before application.
+
+```sh
+rnd propose Goal.md Migrations/Create.md --up Contracts/Up.md --down Contracts/Down.md
+```
+
+Those contract paths are the defaults. Paths on the command line are workspace-relative. The proposed migration links the actions relative to itself. The worker supplies prose for the outcome, verification and reversal. It receives full snapshots of the brief, sources and two contracts in an empty working directory. Only share material suitable for the provider. A working directory does not sandbox a worker.
+
+Review the new Markdown file before proceeding. `propose` validates the contract documents, rechecks input revisions before writing, and refuses to overwrite a migration. It does not run either action. Inspect contract parameter compatibility and effects yourself. The input hashes record the proposal's basis; recheck for drift before applying. Migrate fingerprints the reviewed migration and linked contracts at application, not arbitrary external inputs.
+
+```sh
+rnd up Migrations/Create.md Creation.json
+# Build the product as its own instructions specify, then check the original goal.
+rnd test Acceptance.md
+# To reverse the change with its original receipt:
+rnd down Migrations/Create.md Creation.json
+```
+
+Use a fresh receipt path outside managed repositories for every application. Inspect an interrupted receipt and the actual project before taking further action. `up`, `down` and `test` are the Migrate and Tester commands, also exposed on the connected MCP server. Run this catalog only with trusted clients, contracts and suites.
+
+For a handoff, copy just the resulting product. Give a fresh builder a new objective and see whether it can make and verify a change without the research workspace. The [builder skill](skills/rnd/SKILL.md) describes the review loop.
+
 ## Adapt the method
 
 Edit [the processor](starter/Processors/Research.md), [worker contract](starter/Contracts/Investigate.md) and [do-md writer](starter/Templates/Finding.md.template) in your project. Keep their paths, parameter interfaces and `rndRevision` for `inspect` and `research`. For other workflows, use the connected Developer commands directly. For example, an experiment can produce measurements for a separate review processor.

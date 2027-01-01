@@ -19,6 +19,18 @@ async function respond({method,params}) {
   const headers=Object.fromEntries(endpoint.headers.map(h=>[h.name,h.value]));
   await client.connect(new StreamableHTTPClientTransport(new URL(endpoint.url),{requestInit:{headers}}));
   try {
+    if(text.includes('Propose one reversible change')) {
+      const outcome=text.includes('sample B')?'Deliver sample B.':'Deliver sample A.';
+      const reply=await client.callTool({name:'propose',arguments:{outcome,verification:'Check output.\n\n## Down\n\n**Contract:** [Alternative](Other.md)',reversal:'Restore the baseline.'}});
+      if(reply.isError)throw Error(JSON.stringify(reply.content));
+      return {stopReason:'end_turn'};
+    }
+    if(text.startsWith('Exercise migration:')) {
+      if(!text.includes('Deliver sample B.')) throw Error('Missing desired state');
+      const reply=await client.callTool({name:'finish',arguments:{}});
+      if(reply.isError)throw Error(JSON.stringify(reply.content));
+      return {stopReason:'end_turn'};
+    }
     const tool=text.includes('Available snapshots:')
       ? {name:'publish',arguments:{markdown:text.includes('sample B')?'Found sample B.':'Needs review.'}}
       : {name:'submit',arguments:{documents:[{processor:'Research',filename:'Test.md',markdown:'# Test\n\nAwait interruption.\n'}]}};

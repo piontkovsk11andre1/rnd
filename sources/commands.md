@@ -6,6 +6,8 @@
 | --- | --- |
 | npm:@p10i/agent/commands | Interpret free text using the project's authorized intake routes. |
 | npm:@p10i/developer/commands | Author project documents and operate project-specific workers. |
+| npm:@p10i/migrate/commands | Apply or reverse a reviewed migration with an explicit receipt. |
+| npm:@p10i/tester/commands | Verify user goals independently of the migration. |
 
 ## Resources
 
@@ -103,4 +105,32 @@ Investigate new or changed requests through Developer. Recheck with fresh to pro
 ```js
 const research = await rundown.loadModule('./research.md');
 return research.run(context,args);
+```
+
+## Command: propose
+
+Turn a product brief and its optional Sources into one new Markdown migration for review. Paths are relative to the workspace. The named contracts define the effects of up and down.
+
+### Parameters
+
+| Name | Type | Required | Default | CLI | Description |
+| --- | --- | --- | --- | --- | --- |
+| brief | string | yes | | 1 | Markdown objective. |
+| migration | string | yes | | 2 | New Markdown file. |
+| up | string | no | "Contracts/Up.md" | --up | Application contract. |
+| down | string | no | "Contracts/Down.md" | --down | Compensation contract. |
+| model | string | no | | --model | Proposal worker model. |
+| timeoutMs | integer | no | 180000 | --timeout-ms | Proposal worker time limit. |
+
+### Returns
+
+| Type | Description |
+| --- | --- |
+| object | Proposed migration path and revision. |
+
+### Handler
+
+```js
+const proposals=await rundown.loadModule('./proposals.md');
+return proposals.prepare(context,args);
 ```

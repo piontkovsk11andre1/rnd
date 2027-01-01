@@ -1,0 +1,21 @@
+# {% doc.writeRaw(data.title); %}
+
+## Desired State
+
+Outcome: {% doc.writeRaw(data.outcome); %}
+
+Verify: {% doc.writeRaw(data.verification); %}
+
+Undo: {% doc.writeRaw(data.reversal); %}
+
+## Up
+
+**Contract:** [Apply]({% doc.writeRaw(data.up); %})
+
+## Down
+
+**Contract:** [Undo]({% doc.writeRaw(data.down); %})
+
+{% for(const input of data.inputs){ %}Input: {% doc.writeRaw(input.name); %} (SHA-256: {% doc.writeRaw(input.revision); %})
+
+{% } %}

@@ -68,6 +68,35 @@ test('invalid evidence, drift and missing submissions leave no finding',async t=
   assert.deepEqual(await readdir(join(root,'Findings')),[]);
 });
 
+test('a product without the starter can propose, review, apply, verify and undo',async t=>{
+  const root=await workspace(t);
+  const evidence=join(root,'example.txt');
+  const rnd=run(root,{CONTRACTOR_ACP_CONNECTION:connection(evidence)});
+  const file='Changes/Example.md';
+  const brief=join(root,'Goal.md');
+  const marker=join(root,'Changes/sample.txt');
+  for(const action of ['Up','Down'])await cp(resolve('tests/change.md'),join(root,`Contracts/${action}.md`));
+  await writeFile(evidence,'sample B');
+  await writeFile(brief,question('Simulate drift','example.txt'));
+  await assert.rejects(rnd('propose','Goal.md',file),/inputs changed/);
+  await assert.rejects(readFile(join(root,file)),{code:'ENOENT'});
+  await writeFile(brief,question('Use the selected example','example.txt'));
+  const draft=await rnd('propose','Goal.md',file);
+  assert.equal(draft.name,file);
+  const text=await readFile(join(root,file),'utf8');
+  assert.match(text,/Outcome: Deliver sample B\./);
+  assert.match(text,/Input: example.txt \(SHA-256: [a-f0-9]{64}\)/);
+  assert.equal(text.match(/^## Down$/gm).length,1);
+  await assert.rejects(rnd('propose','Goal.md',file),/already exists/);
+  await assert.rejects(readFile(marker),{code:'ENOENT'});
+  await writeFile(join(root,file),text.replace('Check output.','Check for B.'));
+  assert.equal((await rnd('up',file,'receipt.json')).status,'applied');
+  await writeFile(join(root,'Check.md'),"# Outcome\n\n## Test: Output\n\n```js\nimport {readFile} from 'node:fs/promises';\nassert.equal(await readFile('Changes/sample.txt','utf8'),'B');\n```\n");
+  assert.equal((await rnd('--json','test','Check.md')).passed,1);
+  assert.equal((await rnd('down',file,'receipt.json')).status,'reverted');
+  await assert.rejects(readFile(marker),{code:'ENOENT'});
+});
+
 test('installed catalog shares active work with Developer over MCP',async t=>{
   const dir=await workspace(t), root=join(dir,'study');
   const npm=(...args)=>exec(process.execPath,[process.env.npm_execpath,...args],{cwd:dir});
@@ -86,7 +115,7 @@ test('installed catalog shares active work with Developer over MCP',async t=>{
   };
   try {
     const tools=(await client.listTools()).tools.map(t=>t.name);
-    for(const name of ['research','inspect','interpret','status','pause']) assert.ok(tools.includes(name),name);
+    for(const name of ['research','inspect','interpret','status','pause','propose','up','down','test']) assert.ok(tools.includes(name),name);
     assert.ok((await client.readResource({uri:'rnd://skill'})).contents[0].text.length);
     const prompt=await client.getPrompt({name:'plan_research',arguments:{objective:'Check repeatability'}});
     assert.match(prompt.messages[0].content.text,/Check repeatability/);
