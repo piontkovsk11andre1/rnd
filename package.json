@@ -1,6 +1,6 @@
 {
   "name": "@p10i/rnd",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Build and extend Markdown research projects with Developer, Contractor and Rundown",
   "type": "module",
   "repository": {"type":"git","url":"git+https://github.com/piontkovsk11andre1/rnd.git"},
@@ -12,12 +12,12 @@
   "rundown": {"commands":"./sources/commands.md"},
   "scripts": {"check":"rundown --check && npm test", "test":"node --test tests/*.test.mjs"},
   "dependencies": {
-    "@p10i/agent":"0.1.1",
-    "@p10i/contractor":"0.2.2",
-    "@p10i/developer":"0.5.1",
+    "@p10i/agent":"0.1.2",
+    "@p10i/contractor":"0.3.0",
+    "@p10i/developer":"0.5.2",
     "@p10i/do-md":"2.0.0-rc.6",
-    "@p10i/migrate":"0.1.0",
-    "@p10i/tester":"0.2.0",
+    "@p10i/migrate":"0.2.0",
+    "@p10i/tester":"0.2.1",
     "@p10i/rundown":"2.0.0-rc.10"
   },
   "devDependencies": {"@modelcontextprotocol/sdk":"1.32.2"}

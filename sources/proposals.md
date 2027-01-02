@@ -110,8 +110,8 @@ const parameters={brief:captured.brief.text,evidence:JSON.stringify(captured.evi
 const cwd=await fs.mkdtemp(paths.join(os.tmpdir(),'rnd-proposal-'));
 try {
   const settings={cwd,timeoutMs:options.timeoutMs,...(options.model?{model:options.model}:{})};
-  const result=await contractor.execute({definition,parameters,settings},{context});
-  if(result.status!=='completed'||!draft) throw Error('No accepted proposal');
+  await contractor.execute({definition,parameters,settings},{context});
+  if(!draft) throw Error('No accepted proposal');
   return draft;
 } finally {await fs.rm(cwd,{recursive:true,force:true,maxRetries:5});}
 ```
